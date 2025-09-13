@@ -1,22 +1,22 @@
+
 let numeroSecreto = 0;
 let intentos = 0;
 let listaNumerosSorteados = [];
 let numeroMaximo = 10;
-
-
 
 function asignarTextoElemento(elemento, texto) {
     let elementoHTML = document.querySelector(elemento);
     elementoHTML.innerHTML = texto;
     return;
 }
-
 function verificarIntento() {
     let numeroDeUsuario = parseInt(document.getElementById('valorUsuario').value);
-    
+    let input = document.getElementById('valorUsuario')
     if (numeroDeUsuario === numeroSecreto) {
         asignarTextoElemento('p',`Acertaste el número en ${intentos} ${(intentos === 1) ? 'vez' : 'veces'}`);
         document.getElementById('reiniciar').removeAttribute('disabled');
+        document.getElementById('verificar').setAttribute('disabled', true);
+        pausarEvento(input)
     } else {
         //El usuario no acertó.
         if (numeroDeUsuario > numeroSecreto) {
@@ -29,6 +29,23 @@ function verificarIntento() {
     }
     return;
 }
+//creo un addeventlistener al input para que me verifique el intento si apreto el enter tambien
+let input = document.getElementById('valorUsuario');
+input.addEventListener('keypress', enter);
+
+function enter(e){
+    //e -> es el evento. Y si la tecla del evento keypress es enter, verifica el intento
+    if (e.key === 'Enter') {
+      verificarIntento()
+    }}
+    
+function pausarEvento(input) {
+  input.removeEventListener('keypress', enter);
+}
+
+function reanudarEvento(input) {
+  input.addEventListener('keypress', enter);
+}
 
 function limpiarCaja() {
     document.querySelector('#valorUsuario').value = '';
@@ -36,7 +53,6 @@ function limpiarCaja() {
 
 function generarNumeroSecreto() {
     let numeroGenerado =  Math.floor(Math.random()*numeroMaximo)+1;
-
     console.log(numeroGenerado);
     console.log(listaNumerosSorteados);
     //Si ya sorteamos todos los números
@@ -52,7 +68,6 @@ function generarNumeroSecreto() {
         }
     }
 }
-
 function condicionesIniciales() {
     asignarTextoElemento('h1','Juego del número secreto!');
     asignarTextoElemento('p',`Indica un número del 1 al ${numeroMaximo}`);
@@ -60,7 +75,6 @@ function condicionesIniciales() {
     intentos = 1;
     console.log(numeroSecreto);
 }
-
 function reiniciarJuego() {
     //limpiar caja
     limpiarCaja();
@@ -69,8 +83,10 @@ function reiniciarJuego() {
     //Inicializar el número intentos
     condicionesIniciales();
     //Deshabilitar el botón de nuevo juego
-    document.querySelector('#reiniciar').setAttribute('disabled','true');
-    
+    document.querySelector('#reiniciar').setAttribute('disabled','true');   
+    //Habilitar el boton intentar otra vez
+    document.getElementById('verificar').removeAttribute('disabled');
+    //el escuchador del enter en el input vuelve
+    reanudarEvento(input)
 }
-
 condicionesIniciales();
